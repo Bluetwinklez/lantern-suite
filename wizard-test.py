@@ -61,7 +61,7 @@ def press(form, *labels):
 
 NEXT = ("Next", "İleri", "Sonraki", "Install", "Kur")
 BACK = ("Back", "Geri", "Önceki")
-FINISH = ("Finish", "Bitir", "Son")
+FINISH = ("Finish", "Bitti")
 
 
 def tick(box, index):
