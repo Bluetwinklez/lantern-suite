@@ -46,10 +46,12 @@ tr.ComponentsDiskSpaceGBLabel=Seçilen programlar için diskte en az [gb] GB bo�
 en.ComponentsDiskSpaceMBLabel=The chosen apps need at least [mb] MB of disk space.
 tr.ComponentsDiskSpaceMBLabel=Seçilen programlar için diskte en az [mb] MB boş alan gerekli.
 tr.ReadyLabel2a=Kuruluma başlamak için Kur, seçimlerinizi değiştirmek için Önceki düğmesine tıklayın.
+en.ReadyMemoComponents=Apps to install:
+tr.ReadyMemoComponents=Kurulacak programlar:
+en.CannotContinue=Then click Back and install again. Click Cancel to exit.
+tr.CannotContinue=Sonra Önceki düğmesine tıklayıp yeniden kurun. Vazgeçmek için İptal düğmesine tıklayın.
 
 [CustomMessages]
-en.Chosen=Apps to install:
-tr.Chosen=Kurulacak programlar:
 en.Word=documents
 tr.Word=belgeler
 en.Grid=spreadsheets
@@ -72,8 +74,8 @@ en.Custom=Choose the apps to install
 tr.Custom=Kurulacak programları seçin
 en.Installing=Installing %1...
 tr.Installing=%1 kuruluyor...
-en.CloseFirst=Save your work and close these apps, then continue:
-tr.CloseFirst=Çalışmanızı kaydedip şu programları kapatın, sonra devam edin:
+en.CloseFirst=Save your work and close these apps:
+tr.CloseFirst=Çalışmanızı kaydedip şu programları kapatın:
 en.NothingChosen=Choose at least one app.
 tr.NothingChosen=En az bir program seçin.
 en.Failed=These apps could not be installed:
@@ -204,8 +206,8 @@ end;
 
 function UpdateReadyMemo(Space, NewLine, MemoUserInfoInfo, MemoDirInfo, MemoTypeInfo, MemoComponentsInfo, MemoGroupInfo, MemoTasksInfo: String): String;
 begin
-  { Drop the setup type, which is always the same; keep the list under our own heading. }
-  Result := CustomMessage('Chosen') + Copy(MemoComponentsInfo, Pos(NewLine, MemoComponentsInfo), Length(MemoComponentsInfo));
+  { Leaves out the setup type, which is always the same. Copy() would lose Turkish letters. }
+  Result := MemoComponentsInfo;
 end;
 
 function NeedRestart: Boolean;
