@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Builds dist\Lantern-Office-Setup.exe from the newest released MSI of each office app.
+  Builds dist\Lantern-Suite-Setup.exe from the newest released MSI of each Lantern app.
 .DESCRIPTION
   Needs the GitHub CLI (signed in) and Inno Setup 6. Every MSI is checked against the
   SHA256SUMS.txt of its release.
@@ -14,10 +14,10 @@ New-Item -ItemType Directory -Force build, dist | Out-Null
 
 function Invoke-Gh { $out = & gh @args; if ($LASTEXITCODE -ne 0) { throw "gh $args failed" }; $out }
 
-$defines = @("#define OfficeVersion `"$Version`"")
+$defines = @("#define SuiteVersion `"$Version`"")
 $versions = [ordered]@{}
-$licences = @('Lantern Office installs the apps below. Each one is a modified build of an open-source project', 'and is licensed under the MIT License or the Apache License, Version 2.0, at your option.', '')
-foreach ($app in 'word', 'grid', 'deck', 'pdf') {
+$licences = @('Lantern Suite installs the apps below. Each one is a modified build of an open-source project', 'and is licensed under the MIT License or the Apache License, Version 2.0, at your option.', '')
+foreach ($app in 'word', 'grid', 'deck', 'pdf', 'photo', 'vector', 'design', 'fig', 'film') {
   $repo = "$Owner/lantern-$app"
   $tag = Invoke-Gh release view -R $repo --json tagName -q .tagName
   $v = $tag.TrimStart('v')
@@ -46,9 +46,9 @@ $utf8 = New-Object System.Text.UTF8Encoding $true
 [IO.File]::WriteAllLines("$PSScriptRoot\build\versions.iss", [string[]] $defines, $utf8)
 
 $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-& $iscc /Qp office.iss
+& $iscc /Qp suite.iss
 if ($LASTEXITCODE -ne 0) { throw 'Inno Setup failed' }
 $versions | ConvertTo-Json | Set-Content dist\versions.json -Encoding ascii
-$sum = (Get-FileHash dist\Lantern-Office-Setup.exe -Algorithm SHA256).Hash.ToLower()
-"$sum  Lantern-Office-Setup.exe" | Set-Content dist\SHA256SUMS.txt -Encoding ascii
+$sum = (Get-FileHash dist\Lantern-Suite-Setup.exe -Algorithm SHA256).Hash.ToLower()
+"$sum  Lantern-Suite-Setup.exe" | Set-Content dist\SHA256SUMS.txt -Encoding ascii
 Get-ChildItem dist | Format-Table Name, Length

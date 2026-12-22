@@ -1,16 +1,16 @@
-﻿; Lantern Office: one installer for Lantern Word, Grid, Deck and PDF.
+﻿; Lantern Suite: one installer for the nine Lantern apps.
 ; It carries each app's own released MSI and runs it silently, so every app keeps its own
 ; updates and its own entry in Windows' installed apps list. Built by build.ps1.
 #include "build\versions.iss"
 
 [Setup]
 AppId={{0B6E6E53-5C0B-4C0E-9B53-6B1E4B6C7A10}
-AppName=Lantern Office
-AppVersion={#OfficeVersion}
-AppVerName=Lantern Office
+AppName=Lantern Suite
+AppVersion={#SuiteVersion}
+AppVerName=Lantern Suite
 AppPublisher=Bluetwinklez
-AppPublisherURL=https://github.com/Bluetwinklez/lantern-office
-VersionInfoVersion={#OfficeVersion}
+AppPublisherURL=https://github.com/Bluetwinklez/lantern-suite
+VersionInfoVersion={#SuiteVersion}
 CreateAppDir=no
 Uninstallable=no
 PrivilegesRequired=lowest
@@ -26,7 +26,7 @@ ShowLanguageDialog=auto
 ; The MSIs are compressed already.
 Compression=none
 OutputDir=dist
-OutputBaseFilename=Lantern-Office-Setup
+OutputBaseFilename=Lantern-Suite-Setup
 
 [Languages]
 Name: "en"; MessagesFile: "compiler:Default.isl"
@@ -41,6 +41,16 @@ en.Deck=presentations
 tr.Deck=sunumlar
 en.Pdf=PDF files
 tr.Pdf=PDF dosyaları
+en.Photo=photo editing
+tr.Photo=fotoğraf düzenleme
+en.Vector=vector drawing
+tr.Vector=vektör çizim
+en.Design=page layout
+tr.Design=sayfa tasarımı
+en.Fig=interface design
+tr.Fig=arayüz tasarımı
+en.Film=video editing
+tr.Film=video düzenleme
 en.Custom=Choose the apps to install
 tr.Custom=Kurulacak programları seçin
 en.Installing=Installing %1...
@@ -64,12 +74,22 @@ Name: "word"; Description: "Lantern Word {#WordVersion} - {cm:Word}"; Types: cus
 Name: "grid"; Description: "Lantern Grid {#GridVersion} - {cm:Grid}"; Types: custom
 Name: "deck"; Description: "Lantern Deck {#DeckVersion} - {cm:Deck}"; Types: custom
 Name: "pdf"; Description: "Lantern PDF {#PdfVersion} - {cm:Pdf}"; Types: custom
+Name: "photo"; Description: "Lantern Photo {#PhotoVersion} - {cm:Photo}"; Types: custom
+Name: "vector"; Description: "Lantern Vector {#VectorVersion} - {cm:Vector}"; Types: custom
+Name: "design"; Description: "Lantern Design {#DesignVersion} - {cm:Design}"; Types: custom
+Name: "fig"; Description: "Lantern Fig {#FigVersion} - {cm:Fig}"; Types: custom
+Name: "film"; Description: "Lantern Film {#FilmVersion} - {cm:Film}"; Types: custom
 
 [Files]
 Source: "build\word.msi"; DestDir: "{tmp}"; Components: word; Flags: deleteafterinstall; AfterInstall: InstallApp('word', 'Lantern Word', '{#WordUpgradeCode}', '{#WordVersion}')
 Source: "build\grid.msi"; DestDir: "{tmp}"; Components: grid; Flags: deleteafterinstall; AfterInstall: InstallApp('grid', 'Lantern Grid', '{#GridUpgradeCode}', '{#GridVersion}')
 Source: "build\deck.msi"; DestDir: "{tmp}"; Components: deck; Flags: deleteafterinstall; AfterInstall: InstallApp('deck', 'Lantern Deck', '{#DeckUpgradeCode}', '{#DeckVersion}')
 Source: "build\pdf.msi"; DestDir: "{tmp}"; Components: pdf; Flags: deleteafterinstall; AfterInstall: InstallApp('pdf', 'Lantern PDF', '{#PdfUpgradeCode}', '{#PdfVersion}')
+Source: "build\photo.msi"; DestDir: "{tmp}"; Components: photo; Flags: deleteafterinstall; AfterInstall: InstallApp('photo', 'Lantern Photo', '{#PhotoUpgradeCode}', '{#PhotoVersion}')
+Source: "build\vector.msi"; DestDir: "{tmp}"; Components: vector; Flags: deleteafterinstall; AfterInstall: InstallApp('vector', 'Lantern Vector', '{#VectorUpgradeCode}', '{#VectorVersion}')
+Source: "build\design.msi"; DestDir: "{tmp}"; Components: design; Flags: deleteafterinstall; AfterInstall: InstallApp('design', 'Lantern Design', '{#DesignUpgradeCode}', '{#DesignVersion}')
+Source: "build\fig.msi"; DestDir: "{tmp}"; Components: fig; Flags: deleteafterinstall; AfterInstall: InstallApp('fig', 'Lantern Fig', '{#FigUpgradeCode}', '{#FigVersion}')
+Source: "build\film.msi"; DestDir: "{tmp}"; Components: film; Flags: deleteafterinstall; AfterInstall: InstallApp('film', 'Lantern Film', '{#FilmUpgradeCode}', '{#FilmVersion}')
 
 [Code]
 var
@@ -140,6 +160,11 @@ begin
   if WizardIsComponentSelected('grid') and IsRunning('lantern-grid.exe') then Open := Open + #13#10 + 'Lantern Grid';
   if WizardIsComponentSelected('deck') and IsRunning('lantern-deck.exe') then Open := Open + #13#10 + 'Lantern Deck';
   if WizardIsComponentSelected('pdf') and IsRunning('lantern-pdf.exe') then Open := Open + #13#10 + 'Lantern PDF';
+  if WizardIsComponentSelected('photo') and IsRunning('lantern-photo.exe') then Open := Open + #13#10 + 'Lantern Photo';
+  if WizardIsComponentSelected('vector') and IsRunning('lantern-vector.exe') then Open := Open + #13#10 + 'Lantern Vector';
+  if WizardIsComponentSelected('design') and IsRunning('lantern-design.exe') then Open := Open + #13#10 + 'Lantern Design';
+  if WizardIsComponentSelected('fig') and IsRunning('lantern-fig.exe') then Open := Open + #13#10 + 'Lantern Fig';
+  if WizardIsComponentSelected('film') and IsRunning('lantern-film.exe') then Open := Open + #13#10 + 'Lantern Film';
   if Open <> '' then
     Result := CustomMessage('CloseFirst') + #13#10 + Open;
 end;

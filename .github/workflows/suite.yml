@@ -1,6 +1,6 @@
-name: Lantern Office
-# Builds one setup from the newest Word, Grid, Deck and PDF releases, tries it on a clean
-# machine and publishes it. The daily run only builds when one of the four has a new version.
+name: Lantern Suite
+# Builds one setup from the newest releases of the nine Lantern apps, tries it on a clean
+# machine and publishes it. The daily run only builds when one of them has a new version.
 on:
   push:
     branches: [main]
@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency: office
+concurrency: suite
 jobs:
   setup:
     runs-on: windows-latest
@@ -27,7 +27,7 @@ jobs:
         shell: bash
         run: |
           now=""
-          for a in word grid deck pdf; do
+          for a in word grid deck pdf photo vector design fig film; do
             now="$now$a $(gh release view -R "$GITHUB_REPOSITORY_OWNER/lantern-$a" --json tagName -q .tagName | sed 's/^v//') "
           done
           old=$(gh release download -p versions.json -O - 2>/dev/null | jq -j 'to_entries[]|"\(.key) \(.value) "' || true)
@@ -55,5 +55,5 @@ jobs:
           v='${{ steps.check.outputs.version }}'
           list=$(jq -r 'to_entries[]|"- Lantern \(if .key=="pdf" then "PDF" else (.key[0:1]|ascii_upcase)+.key[1:] end) \(.value)"' dist/versions.json)
           printf '%s\n\n%s\n\n%s\n' "One setup for Windows x64 with:" "$list" "The setup is not code-signed. Check the download with SHA256SUMS.txt." > build/notes.md
-          gh release create "v$v" dist/Lantern-Office-Setup.exe dist/SHA256SUMS.txt dist/versions.json \
-            --target "$GITHUB_SHA" --title "Lantern Office $v" --notes-file build/notes.md
+          gh release create "v$v" dist/Lantern-Suite-Setup.exe dist/SHA256SUMS.txt dist/versions.json \
+            --target "$GITHUB_SHA" --title "Lantern Suite $v" --notes-file build/notes.md
