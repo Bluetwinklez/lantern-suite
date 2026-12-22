@@ -22,7 +22,7 @@ WizardStyle=modern
 SetupIconFile=lantern.ico
 LicenseFile=build\licenses.txt
 AlwaysShowComponentsList=yes
-ShowLanguageDialog=auto
+ShowLanguageDialog=yes
 ; The MSIs are compressed already.
 Compression=none
 OutputDir=dist

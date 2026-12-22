@@ -1,0 +1,75 @@
+name: Wizard on screen
+# Builds the setup and clicks through it on clean machines. Publishes nothing.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ui-test]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup --no-progress -y }
+          ./build.ps1 -Version '2026.1.1.1'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: setup
+          path: dist
+          compression-level: 0
+          retention-days: 1
+  wizard:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [user, allusers]
+    env:
+      PYTHONUTF8: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: setup, path: dist }
+      - run: pip install -q pywinauto pillow
+      - run: python wizard-test.py ${{ matrix.run }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots-${{ matrix.run }}
+          path: shots
+          retention-days: 5
+  update:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: setup, path: dist }
+      - name: Update an older Word
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $repo = "$env:GITHUB_REPOSITORY_OWNER/lantern-word"
+          $tag = @(gh release list -R $repo -L 5 --json tagName -q '.[].tagName')[1]
+          gh release download $tag -R $repo -p '*.msi' -D old
+          $msi = (Get-ChildItem old -Filter *.msi | Select-Object -First 1).FullName
+          $p = Start-Process msiexec -ArgumentList '/i', "`"$msi`"", '/qn', '/norestart' -Wait -PassThru
+          $cli = "$env:LOCALAPPDATA\Programs\Lantern\Lantern Word\lantern-word-cli.exe"
+          "old: $tag, msiexec $($p.ExitCode), $(& $cli --version | Select-Object -First 1)"
+          $p = Start-Process dist\Lantern-Suite-Setup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', '/COMPONENTS=word', '/LOG=setup.log' -Wait -PassThru
+          Select-String setup.log -Pattern 'Lantern \w+: ' | ForEach-Object Line
+          $want = (Get-Content dist\versions.json -Raw | ConvertFrom-Json).word
+          $now = & $cli --version | Select-Object -First 1
+          "new: setup $($p.ExitCode), $now"
+          if ($p.ExitCode -ne 0 -or $now -notmatch [regex]::Escape($want)) { throw "expected $want" }
