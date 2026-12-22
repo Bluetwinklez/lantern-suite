@@ -20,6 +20,8 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 WizardStyle=modern
 SetupIconFile=lantern.ico
+WizardSmallImageFile=wizard-small.bmp,wizard-small-200.bmp
+WizardImageFile=wizard-large.bmp,wizard-large-200.bmp
 LicenseFile=build\licenses.txt
 AlwaysShowComponentsList=yes
 ShowLanguageDialog=yes
@@ -32,7 +34,22 @@ OutputBaseFilename=Lantern-Suite-Setup
 Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "tr"; MessagesFile: "compiler:Languages\Turkish.isl"
 
+[Messages]
+en.WizardSelectComponents=Choose Apps
+tr.WizardSelectComponents=Programları seçin
+en.SelectComponentsDesc=Which apps should be installed?
+tr.SelectComponentsDesc=Hangi programlar kurulsun?
+en.SelectComponentsLabel2=Clear the apps you do not want, then click Next.
+tr.SelectComponentsLabel2=İstemediğiniz programların işaretini kaldırın, sonra Sonraki düğmesine tıklayın.
+en.ComponentsDiskSpaceGBLabel=The chosen apps need at least [gb] GB of disk space.
+tr.ComponentsDiskSpaceGBLabel=Seçilen programlar için diskte en az [gb] GB boş alan gerekli.
+en.ComponentsDiskSpaceMBLabel=The chosen apps need at least [mb] MB of disk space.
+tr.ComponentsDiskSpaceMBLabel=Seçilen programlar için diskte en az [mb] MB boş alan gerekli.
+tr.ReadyLabel2a=Kuruluma başlamak için Kur, seçimlerinizi değiştirmek için Önceki düğmesine tıklayın.
+
 [CustomMessages]
+en.Chosen=Apps to install:
+tr.Chosen=Kurulacak programlar:
 en.Word=documents
 tr.Word=belgeler
 en.Grid=spreadsheets
@@ -183,6 +200,12 @@ procedure CurPageChanged(CurPageID: Integer);
 begin
   if (CurPageID = wpFinished) and (Failures <> '') then
     WizardForm.FinishedLabel.Caption := CustomMessage('Failed') + #13#10 + Failures;
+end;
+
+function UpdateReadyMemo(Space, NewLine, MemoUserInfoInfo, MemoDirInfo, MemoTypeInfo, MemoComponentsInfo, MemoGroupInfo, MemoTasksInfo: String): String;
+begin
+  { Drop the setup type, which is always the same; keep the list under our own heading. }
+  Result := CustomMessage('Chosen') + Copy(MemoComponentsInfo, Pos(NewLine, MemoComponentsInfo), Length(MemoComponentsInfo));
 end;
 
 function NeedRestart: Boolean;
