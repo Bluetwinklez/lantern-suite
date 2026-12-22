@@ -100,14 +100,13 @@ procedure InstallApp(Id, Title, UpgradeCode, Version: String);
 var
   Packed: Int64;
   Code: Integer;
-  FindError: Cardinal;
   Params, Reason: String;
   UserCopy: Boolean;
 begin
   if not StrToVersion(Version, Packed) then
     RaiseException('Bad version ' + Version);
   { The same or a newer version stays as it is. }
-  if IsMsiProductInstalled('{' + UpgradeCode + '}', Packed, FindError) then
+  if IsMsiProductInstalled('{' + UpgradeCode + '}', Packed) then
   begin
     Log(Title + ': ' + Version + ' or newer is already installed');
     exit;
